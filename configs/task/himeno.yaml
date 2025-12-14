@@ -1,0 +1,37 @@
+evaluate_function:
+  _target_: examples.himeno.evaluate.main
+  program_path: ???
+  results_dir: ???
+  size: "XS"
+  iters: 60
+  threads: 1
+  warmup: 2
+  repeat: 3
+  eps: 1e-8
+  mode: "optimized"
+  compiler: "g++"
+  extra_cxx_flags: ""
+
+distributed_job_config:
+  _target_: shinka.launch.SlurmCondaJobConfig
+  modules: []
+  eval_program_path: "shinka/eval_hydra.py"
+  conda_env: "shinka"
+  time: "00:20:00"
+  cpus: 8
+  gpus: 0
+  mem: "8G"
+
+evo_config:
+  task_sys_msg: |
+    Optimize the Himeno benchmark (3D Jacobi stencil) for raw CPU speed while preserving correctness.
+    The evaluation harness compiles your C++ translation unit together with a reference kernel and executes
+    the run_himeno CLI. Fitness equals the reported MFLOPS for mode=optimized. Any deviation from the
+    reference gosa or checksum beyond eps is marked invalid and receives zero fitness. Warmup iterations
+    and median-of-repeats timing are already handled by the harness. Focus on loop ordering, blocking,
+    OpenMP pragmas, and other safe performance tweaks while keeping numerical stability.
+  language: "cpp"
+  init_program_path: "bench/himeno/src/himeno_optimized.cpp"
+  job_type: "slurm_conda"
+
+exp_name: "shinka_himeno"
